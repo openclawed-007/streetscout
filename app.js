@@ -311,23 +311,23 @@ function renderScore() {
 }
 
 function openMapPanel() {
-  els.guessPanel.classList.add("open");
-  els.mapToggle.setAttribute("aria-expanded", "true");
-  els.mapToggle.textContent = "Hide map";
-  resizeGuessMap();
+  setMapPanelOpen(true);
 }
 
 function toggleMapPanel() {
-  const open = els.guessPanel.classList.toggle("open");
-  els.mapToggle.setAttribute("aria-expanded", String(open));
-  els.mapToggle.textContent = open ? "Hide map" : "Guess map";
-  if (open) resizeGuessMap();
+  setMapPanelOpen(!els.guessPanel.classList.contains("open"));
 }
 
 function closeMapPanel() {
-  els.guessPanel.classList.remove("open");
-  els.mapToggle.setAttribute("aria-expanded", "false");
-  els.mapToggle.textContent = "Guess map";
+  setMapPanelOpen(false);
+}
+
+function setMapPanelOpen(open) {
+  els.guessPanel.classList.toggle("open", open);
+  els.guessPanel.style.removeProperty("--sheet-offset");
+  els.mapToggle.setAttribute("aria-expanded", String(open));
+  els.mapToggle.textContent = open ? "Hide map" : "Guess map";
+  if (open) resizeGuessMap();
 }
 
 function resizeGuessMap() {
@@ -355,33 +355,55 @@ els.guessButton.addEventListener("click", submitGuess);
 els.nextButton.addEventListener("click", nextRound);
 els.newGame.addEventListener("click", startGame);
 els.mapToggle.addEventListener("click", toggleMapPanel);
-els.guessPanel.addEventListener("click", (event) => {
-  if (event.target.closest(".panel-header, .panel-grip") && !event.target.closest("button")) {
-    toggleMapPanel();
-  }
-});
 
-let panelTouchStartY = null;
-els.guessPanel.addEventListener(
-  "touchstart",
-  (event) => {
-    if (!event.target.closest(".panel-header, .panel-grip")) return;
-    panelTouchStartY = event.touches[0].clientY;
-  },
-  { passive: true },
-);
+let sheetDrag = null;
 
-els.guessPanel.addEventListener(
-  "touchend",
-  (event) => {
-    if (panelTouchStartY === null) return;
-    const deltaY = event.changedTouches[0].clientY - panelTouchStartY;
-    panelTouchStartY = null;
-    if (deltaY < -24) openMapPanel();
-    if (deltaY > 24) closeMapPanel();
-  },
-  { passive: true },
-);
+function getCollapsedSheetOffset() {
+  return Math.max(0, els.guessPanel.offsetHeight - 96);
+}
+
+function getCurrentSheetOffset() {
+  if (els.guessPanel.classList.contains("open")) return 0;
+  return getCollapsedSheetOffset();
+}
+
+function beginSheetDrag(event) {
+  if (!event.target.closest(".panel-header, .panel-grip") || event.target.closest("button")) return;
+  sheetDrag = {
+    pointerId: event.pointerId,
+    startY: event.clientY,
+    startOffset: getCurrentSheetOffset(),
+    offset: getCurrentSheetOffset(),
+    moved: false,
+  };
+  els.guessPanel.classList.add("dragging");
+  els.guessPanel.setPointerCapture(event.pointerId);
+}
+
+function moveSheetDrag(event) {
+  if (!sheetDrag || event.pointerId !== sheetDrag.pointerId) return;
+  const maxOffset = getCollapsedSheetOffset();
+  const deltaY = event.clientY - sheetDrag.startY;
+  const offset = Math.min(maxOffset, Math.max(0, sheetDrag.startOffset + deltaY));
+  sheetDrag.offset = offset;
+  sheetDrag.moved ||= Math.abs(deltaY) > 6;
+  els.guessPanel.style.setProperty("--sheet-offset", `${offset}px`);
+  event.preventDefault();
+}
+
+function endSheetDrag(event) {
+  if (!sheetDrag || event.pointerId !== sheetDrag.pointerId) return;
+  const maxOffset = getCollapsedSheetOffset();
+  const shouldOpen = sheetDrag.moved ? sheetDrag.offset < maxOffset * 0.58 : !els.guessPanel.classList.contains("open");
+  sheetDrag = null;
+  els.guessPanel.classList.remove("dragging");
+  setMapPanelOpen(shouldOpen);
+}
+
+els.guessPanel.addEventListener("pointerdown", beginSheetDrag);
+els.guessPanel.addEventListener("pointermove", moveSheetDrag);
+els.guessPanel.addEventListener("pointerup", endSheetDrag);
+els.guessPanel.addEventListener("pointercancel", endSheetDrag);
 
 (async function boot() {
   if (!state.apiKey) {
