@@ -91,8 +91,14 @@ async function initGoogle() {
     linksControl: true,
     motionTracking: false,
     panControl: true,
+    panControlOptions: {
+      position: google.maps.ControlPosition.RIGHT_TOP,
+    },
     showRoadLabels: false,
     zoomControl: true,
+    zoomControlOptions: {
+      position: google.maps.ControlPosition.RIGHT_TOP,
+    },
   });
 
   map = new Map(els.guessMap, {
@@ -101,6 +107,10 @@ async function initGoogle() {
     mapTypeControl: false,
     streetViewControl: false,
     fullscreenControl: false,
+    zoomControl: true,
+    zoomControlOptions: {
+      position: google.maps.ControlPosition.RIGHT_TOP,
+    },
     clickableIcons: false,
     gestureHandling: "greedy",
     restriction: {
@@ -303,12 +313,25 @@ function renderScore() {
 function openMapPanel() {
   els.guessPanel.classList.add("open");
   els.mapToggle.setAttribute("aria-expanded", "true");
+  els.mapToggle.textContent = "Hide map";
+  resizeGuessMap();
 }
 
 function toggleMapPanel() {
   const open = els.guessPanel.classList.toggle("open");
   els.mapToggle.setAttribute("aria-expanded", String(open));
-  if (open && map) {
+  els.mapToggle.textContent = open ? "Hide map" : "Guess map";
+  if (open) resizeGuessMap();
+}
+
+function closeMapPanel() {
+  els.guessPanel.classList.remove("open");
+  els.mapToggle.setAttribute("aria-expanded", "false");
+  els.mapToggle.textContent = "Guess map";
+}
+
+function resizeGuessMap() {
+  if (map) {
     setTimeout(() => google.maps.event.trigger(map, "resize"), 190);
   }
 }
@@ -333,8 +356,32 @@ els.nextButton.addEventListener("click", nextRound);
 els.newGame.addEventListener("click", startGame);
 els.mapToggle.addEventListener("click", toggleMapPanel);
 els.guessPanel.addEventListener("click", (event) => {
-  if (event.target.classList.contains("panel-grip")) toggleMapPanel();
+  if (event.target.closest(".panel-header, .panel-grip") && !event.target.closest("button")) {
+    toggleMapPanel();
+  }
 });
+
+let panelTouchStartY = null;
+els.guessPanel.addEventListener(
+  "touchstart",
+  (event) => {
+    if (!event.target.closest(".panel-header, .panel-grip")) return;
+    panelTouchStartY = event.touches[0].clientY;
+  },
+  { passive: true },
+);
+
+els.guessPanel.addEventListener(
+  "touchend",
+  (event) => {
+    if (panelTouchStartY === null) return;
+    const deltaY = event.changedTouches[0].clientY - panelTouchStartY;
+    panelTouchStartY = null;
+    if (deltaY < -24) openMapPanel();
+    if (deltaY > 24) closeMapPanel();
+  },
+  { passive: true },
+);
 
 (async function boot() {
   if (!state.apiKey) {

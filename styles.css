@@ -148,7 +148,7 @@ button:disabled {
   position: absolute;
   z-index: 7;
   right: 18px;
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  bottom: calc(92px + env(safe-area-inset-bottom));
   display: none;
   padding: 12px 16px;
   border-radius: 8px;
@@ -327,7 +327,7 @@ button:disabled {
     right: 0;
     bottom: 0;
     height: min(66dvh, 620px);
-    transform: translateY(calc(100% - 74px));
+    transform: translateY(calc(100% - 96px));
     transition: transform 180ms ease;
     grid-template-rows: auto minmax(220px, 1fr) auto auto;
     padding: 10px 14px max(14px, env(safe-area-inset-bottom));
@@ -336,6 +336,7 @@ button:disabled {
     border-radius: 14px 14px 0 0;
     background: var(--panel);
     backdrop-filter: blur(18px);
+    touch-action: pan-y;
   }
 
   .guess-panel.open {
@@ -349,6 +350,12 @@ button:disabled {
     margin: 0 auto 4px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.3);
+  }
+
+  .panel-header {
+    min-height: 64px;
+    cursor: pointer;
+    user-select: none;
   }
 
   .guess-map {
