@@ -1,0 +1,10 @@
+{
+  "name": "streetscout",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A responsive GeoGuessr-style game using Google Maps Street View.",
+  "scripts": {
+    "start": "python3 -m http.server 4173",
+    "serve": "python3 -m http.server 4173"
+  }
+}

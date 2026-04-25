@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#101317" />
+    <title>StreetScout</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="playfield" aria-label="Street View round">
+        <div id="street-view" class="street-view" aria-label="Google Street View panorama"></div>
+        <div id="empty-state" class="empty-state" hidden>
+          <div>
+            <p class="eyebrow">Google Maps API key required</p>
+            <h1>StreetScout</h1>
+            <p>
+              Google requires an API key for Street View and Maps. Add one below to start a playable
+              GeoGuessr-style game.
+            </p>
+            <form id="key-form" class="key-form">
+              <label for="api-key">Google Maps JavaScript API key</label>
+              <div class="key-row">
+                <input id="api-key" name="api-key" type="password" autocomplete="off" placeholder="AIza..." />
+                <button type="submit">Save key</button>
+              </div>
+              <p class="hint">Stored only in this browser. Restrict the key to your site in Google Cloud.</p>
+            </form>
+          </div>
+        </div>
+
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">StreetScout</p>
+            <h1>Find the panorama</h1>
+          </div>
+          <div class="stats" aria-label="Game stats">
+            <span><strong id="round-number">1</strong>/5</span>
+            <span><strong id="score-total">0</strong> pts</span>
+          </div>
+        </header>
+
+        <button id="map-toggle" class="map-toggle" type="button" aria-expanded="true" aria-controls="guess-panel">
+          Map
+        </button>
+      </section>
+
+      <aside id="guess-panel" class="guess-panel" aria-label="Guess map and controls">
+        <div class="panel-grip" aria-hidden="true"></div>
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Round <span id="panel-round">1</span></p>
+            <h2 id="round-title">Drop your pin</h2>
+          </div>
+          <button id="new-game" class="ghost-button" type="button">New game</button>
+        </div>
+
+        <div id="guess-map" class="guess-map" aria-label="Google map for guessing"></div>
+
+        <div class="actions">
+          <button id="guess-button" class="primary-button" type="button" disabled>Make guess</button>
+          <button id="next-button" class="secondary-button" type="button" hidden>Next round</button>
+        </div>
+
+        <div id="result-card" class="result-card" hidden>
+          <div>
+            <p class="eyebrow">Result</p>
+            <h3 id="result-score">0 points</h3>
+          </div>
+          <p id="result-copy"></p>
+        </div>
+      </aside>
+    </main>
+
+    <template id="summary-template">
+      <div class="summary">
+        <p class="eyebrow">Game complete</p>
+        <h2 id="summary-score"></h2>
+        <p id="summary-copy"></p>
+        <button id="summary-new-game" class="primary-button" type="button">Play again</button>
+      </div>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
