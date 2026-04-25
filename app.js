@@ -386,7 +386,7 @@ function moveSheetDrag(event) {
   const deltaY = event.clientY - sheetDrag.startY;
   const offset = Math.min(maxOffset, Math.max(0, sheetDrag.startOffset + deltaY));
   sheetDrag.offset = offset;
-  sheetDrag.moved ||= Math.abs(deltaY) > 6;
+  sheetDrag.moved = sheetDrag.moved || Math.abs(deltaY) > 6;
   els.guessPanel.style.setProperty("--sheet-offset", `${offset}px`);
   event.preventDefault();
 }
